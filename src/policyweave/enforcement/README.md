@@ -308,6 +308,18 @@ Keeping an original backend does not give its Store and the EDB a shared transac
 If synchronization fails after a committed business effect, the session stops;
 there is no claimed backend rollback or automatic restart reconciliation.
 
+An exception raised by an allowed callback is an `unknown` outcome: the runtime
+cannot tell whether the effect happened, so the call fails with `BridgeError`
+code `execution_uncertain` and every later call of the session fails with
+`session_failed`. The original exception does not reach the caller. Many tools
+report ordinary failures by raising, such as a missing record or an error reply
+from a server, and their caller recovers. When the adapter can certify that such
+a failure applied nothing, catch exactly those exceptions inside the callback,
+return a JSON marker value that `completed` rejects, and raise the original
+exception after the policy call returns. The call is then `not_applied` and the
+caller keeps its error path. Do not map timeouts or errors that can follow a
+partial effect this way.
+
 The admin `policy.runtime.query/check/capture/what_if` API uses the same facts and
 rules. Its optional `snapshot()` returns EDB rows for analysis/export; an application
 is not required to implement snapshot(). A business view tool can serialize scoped

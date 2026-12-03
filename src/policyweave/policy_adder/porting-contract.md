@@ -306,7 +306,11 @@ in `port.json`.
 Explicit Allow and no Deny are required; Deny wins. Facts cannot authorize their
 own insertion. Preserve real callback success/failure/uncertainty. A returned value
 is not universally a successful effect; do not certify NotApplied after a possible
-effect. State local concurrency/persistence and bypass limits honestly.
+effect. An exception from an allowed callback stops the whole session as an unknown
+outcome. If the original caller recovers from an ordinary raised failure that
+certainly applied nothing, map it to not-applied as the runtime guide describes
+and test that the caller still gets its original error and the next call runs.
+State local concurrency/persistence and bypass limits honestly.
 
 The four host stages are discovery, binding, rules and instrumentation with
 verification. Plan policy-granted agent recording in binding and wire it during
